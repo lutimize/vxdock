@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: pw }
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck: { test: pg_isready -U postgres, interval: 500ms, retries: 60 }
+  web:
+    image: nginx:alpine
+    ports: ["8080:80"]
+    depends_on: { db: { condition: service_healthy } }
+volumes: { data: {} }

@@ -1,0 +1,28 @@
+name: test
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      e2e: { description: "also install virtax on the runner and run the end-to-end tests", type: boolean, default: false }
+permissions: { contents: read }
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+  e2e:
+    if: inputs.e2e
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: uname -r && ls -l /dev/kvm && bash scripts/single-node.sh
+      - run: . ~/virtax/env && npm run test:e2e
